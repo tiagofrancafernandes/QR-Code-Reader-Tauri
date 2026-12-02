@@ -51,7 +51,7 @@ async function startCamera() {
       scanLoop();
     }
   } catch (err) {
-    errorMsg.value = 'Não foi possível acessar a câmera. Verifique as permissões.';
+    errorMsg.value = t.value.cameraError;
     console.error(err);
   }
 }
@@ -127,14 +127,14 @@ async function pickImageNative() {
     if (decoded) {
       lastScanned.value = await addItem(decoded, 'file');
     } else {
-      errorMsg.value = 'Nenhum QR Code encontrado na imagem selecionada.';
+      errorMsg.value = t.value.fileNoQr;
     }
   } catch (err) {
     // Fallback para navegador comum caso não esteja rodando no runtime Tauri
     if (fileInputRef.value) {
       fileInputRef.value.click();
     } else {
-      errorMsg.value = 'Erro ao abrir o gerenciador de arquivos.';
+      errorMsg.value = t.value.fileError;
       console.error(err);
     }
   }
@@ -151,10 +151,10 @@ async function onBrowserFileChange(e: Event) {
     if (decoded) {
       lastScanned.value = await addItem(decoded, 'file');
     } else {
-      errorMsg.value = 'Nenhum QR Code encontrado na imagem selecionada.';
+      errorMsg.value = t.value.fileNoQr;
     }
   } catch {
-    errorMsg.value = 'Falha ao ler o arquivo de imagem.';
+    errorMsg.value = t.value.fileError;
   } finally {
     input.value = '';
   }
