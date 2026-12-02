@@ -52,4 +52,7 @@ dist
 *.env
 .env*
 
+src-tauri/target/
+src-tauri/keystore/
+
 tsconfig.tsbuildinfo
