@@ -115,3 +115,18 @@ No arquivo `src-tauri/gen/android/app/build.gradle.kts`, carregue o `keystore.pr
   ```
   O AAB gerado fica em:
   `src-tauri/gen/android/app/build/outputs/bundle/universalRelease/`
+
+---
+
+## Permissões de Câmera (Android e Desktop)
+
+- **Android** (após rodar `npm run tauri android init`):
+  Adicione a permissão de câmera no arquivo `src-tauri/gen/android/app/src/main/AndroidManifest.xml` dentro da tag `<manifest>`:
+  ```xml
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  ```
+
+- **Desktop (Linux / Windows / macOS)**:
+  - **Linux / Windows**: o WebKitGTK / WebView2 solicita a permissão de câmera automaticamente via `getUserMedia`.
+  - **macOS**: caso gere build para macOS, adicione `NSCameraUsageDescription` no `src-tauri/Info.plist`.
