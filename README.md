@@ -21,6 +21,49 @@ Aplicativo mobile (Android) e desktop construído com **Tauri v2**, **Vue 3**, *
 - **Node.js** 20+ e **npm**
 - **Rust** (`rustup`, `cargo`, `rustc`)
 
+### Linux (Ubuntu / Debian)
+Para compilar e executar este projeto com **Tauri v2** no Linux (Ubuntu 22.04, 24.04 ou derivados), instale as bibliotecas de desenvolvimento do sistema (GTK, WebKitGTK, GLib e ferramentas de build):
+
+```bash
+sudo apt update
+sudo apt install -y libwebkit2gtk-4.1-dev \
+  build-essential \
+  curl \
+  wget \
+  file \
+  libxdo-dev \
+  libssl-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  libglib2.0-dev \
+  pkg-config
+```
+
+> **Nota para versões antigas:** No Ubuntu 20.04 ou anteriores, substitua `libwebkit2gtk-4.1-dev` por `libwebkit2gtk-4.0-dev`.
+
+Para confirmar se o `pkg-config` reconhece o `glib-2.0`:
+```bash
+pkg-config --modversion glib-2.0
+```
+
+<details>
+<summary>Solução de Problemas (Ubuntu 24.04): <code>unmet dependencies</code> / <code>held broken packages</code></summary>
+
+No **Ubuntu 24.04 (Noble)**, esse erro pode acontecer caso o repositório `noble-updates` esteja desativado, gerando conflito de versão entre bibliotecas base e pacotes `-dev`:
+
+1. Verifique se o repositório `noble-updates` está ativo:
+   ```bash
+   grep -rn "noble-updates" /etc/apt/sources.list*
+   ```
+2. Caso `/etc/apt/sources.list.d/ubuntu.sources` esteja ausente e exista apenas o backup `.curtin.orig`, restaure-o e atualize:
+   ```bash
+   sudo cp /etc/apt/sources.list.d/ubuntu.sources.curtin.orig /etc/apt/sources.list.d/ubuntu.sources
+   sudo apt update
+   ```
+3. Rode novamente o comando de instalação das dependências acima.
+
+</details>
+
 ### Para Android
 1. **Android Studio** (ou Android SDK Command-line Tools)
 2. **SDK / NDK** instalados via SDK Manager:
