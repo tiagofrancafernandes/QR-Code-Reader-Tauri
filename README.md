@@ -121,10 +121,15 @@ O projeto já está preparado com a pasta `src-tauri/keystore/` e o `.gitignore`
 keytool -genkey -v \
   -keystore src-tauri/keystore/release-key.jks \
   -keyalg RSA -keysize 2048 -validity 10000 \
-  -alias qr-reader-key
+  -alias qr-reader-key \
+  -dname "CN=Tiago França, OU=Desenvolvimento, O=F2 Sistemas, L=Curitiba, ST=PR, C=BR" \
+  -storepass 123456 -keypass 123456
+
 ```
 
-### 2. Configurar as credenciais
+A senha `123456` na linha de comando acima é um exemplo. Mude para uma senha sua que seja segura e lembre-se de atualizar o `src-tauri/keystore/keystore.properties`
+
+### 2. Configurar as credenciais (`src-tauri/keystore/keystore.properties`)
 Copie o arquivo de exemplo e preencha com suas senhas:
 ```bash
 cp src-tauri/keystore/keystore.properties.example src-tauri/keystore/keystore.properties

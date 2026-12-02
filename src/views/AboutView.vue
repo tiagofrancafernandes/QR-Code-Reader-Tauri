@@ -2,6 +2,7 @@
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { storeToRefs } from 'pinia';
 import { QrCode, GitBranch, Tag, ExternalLink, Store } from 'lucide-vue-next';
+import IconGitHub from '@/components/Icons/Github.vue';
 import { useSettingsStore } from '../stores/settings';
 
 declare const __APP_VERSION__: string;
@@ -66,7 +67,10 @@ async function openExternal(url: string) {
                 @click="openExternal(repoUrl)"
                 class="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
             >
-                <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ t.repository }}</span>
+                <div class="flex items-center gap-2.5 text-sm text-zinc-600 dark:text-zinc-400">
+                    <IconGitHub class="h-4 w-4 text-gray-500" />
+                    <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ t.repository }}</span>
+                </div>
                 <ExternalLink class="h-4 w-4 text-zinc-400" />
             </button>
 

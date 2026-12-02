@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+
+# Tauri generated mobile projects
+src-tauri/gen/
 
 # Android Keystore & Signing
 *.jks
@@ -32,3 +36,27 @@ src-tauri/keystore/keystore.properties
 *.sw?
 
 package-lock.json
+
+*no*commit*
+*No*Commit*
+*NO*COMMIT*
+*.bak
+*.bkp.*
+*.bkp
+*.log
+*.swp
+*.out
+*.old
+*.zip
+*.del
+*.del.*
+_ide_helper*
+*.local
+.env
+
+# Tauri generated mobile projects
+src-tauri/gen/only.
+.vite
+dist*
+**/__pycache__
+
