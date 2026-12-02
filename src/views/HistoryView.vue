@@ -14,9 +14,14 @@ import {
   Check,
   Wifi,
 } from 'lucide-vue-next';
+import { storeToRefs } from 'pinia';
 import { useQrStorage } from '../composables/useQrStorage';
+import { useSettingsStore } from '../stores/settings';
 import { parseWifiInfo } from '../utils/qrParser';
 import type { QrType } from '../types/qr';
+
+const settingsStore = useSettingsStore();
+const { t } = storeToRefs(settingsStore);
 
 const {
   items,
@@ -37,16 +42,16 @@ const labelDraft = ref('');
 const tagDrafts = ref<Record<string, string>>({});
 const copiedId = ref<string | null>(null);
 
-const typeFilters: { value: 'all' | QrType; label: string }[] = [
-  { value: 'all', label: 'Todos' },
+const typeFilters = computed<{ value: 'all' | QrType; label: string }[]>(() => [
+  { value: 'all', label: t.value.all },
   { value: 'url', label: 'URL' },
-  { value: 'text', label: 'Texto' },
+  { value: 'text', label: t.value.text },
   { value: 'wifi', label: 'Wi-Fi' },
-  { value: 'email', label: 'E-mail' },
-  { value: 'phone', label: 'Telefone' },
+  { value: 'email', label: t.value.email },
+  { value: 'phone', label: t.value.phone },
   { value: 'sms', label: 'SMS' },
   { value: 'geo', label: 'Geo' },
-];
+]);
 
 onMounted(() => {
   loadItems();

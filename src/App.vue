@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { storeToRefs } from 'pinia';
 import { QrCode, History, Settings, Info } from 'lucide-vue-next';
 import { useQrStorage } from './composables/useQrStorage';
-import { useAppSettings } from './composables/useAppSettings';
+import { useSettingsStore } from './stores/settings';
 
 const route = useRoute();
 const { loadItems, items } = useQrStorage();
-const { loadSettings, t } = useAppSettings();
+const settingsStore = useSettingsStore();
+const { t } = storeToRefs(settingsStore);
 
 onMounted(() => {
-  loadSettings();
+  settingsStore.loadSettings();
   loadItems();
 });
 </script>

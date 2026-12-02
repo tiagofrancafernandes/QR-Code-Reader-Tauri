@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { storeToRefs } from 'pinia';
 import { QrCode, GitBranch, Tag, ExternalLink, Store } from 'lucide-vue-next';
-import { useAppSettings } from '../composables/useAppSettings';
+import { useSettingsStore } from '../stores/settings';
 
 declare const __APP_VERSION__: string;
 declare const __COMMIT_HASH__: string;
 
-const { t } = useAppSettings();
+const settingsStore = useSettingsStore();
+const { t } = storeToRefs(settingsStore);
 
 const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.0';
 const commitHash = typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'dev';

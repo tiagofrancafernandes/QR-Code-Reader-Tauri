@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Globe, Moon, Sun, Monitor } from 'lucide-vue-next';
-import { useAppSettings, type Locale, type ThemeMode } from '../composables/useAppSettings';
+import { storeToRefs } from 'pinia';
+import { useSettingsStore, type Locale, type ThemeMode } from '../stores/settings';
 
-const { locale, theme, t, setLocale, setTheme } = useAppSettings();
+const settingsStore = useSettingsStore();
+const { locale, theme, t } = storeToRefs(settingsStore);
+const { setLocale, setTheme } = settingsStore;
 
 const languages: { value: Locale; label: string }[] = [
   { value: 'pt_BR', label: 'Português (pt_BR)' },

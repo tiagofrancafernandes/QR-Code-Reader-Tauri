@@ -5,11 +5,15 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { readFile } from '@tauri-apps/plugin-fs';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { Camera, CameraOff, FolderOpen, Copy, Check, ExternalLink, QrCode } from 'lucide-vue-next';
+import { storeToRefs } from 'pinia';
 import { useQrStorage } from '../composables/useQrStorage';
+import { useSettingsStore } from '../stores/settings';
 import { decodeQrFromBytes } from '../utils/qrParser';
 import type { QrItem } from '../types/qr';
 
 const { addItem } = useQrStorage();
+const settingsStore = useSettingsStore();
+const { t } = storeToRefs(settingsStore);
 
 const videoRef = ref<HTMLVideoElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -192,13 +196,13 @@ onUnmounted(() => {
       <!-- Idle overlay -->
       <div
         v-if="!isScanning"
-        class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-zinc-900/90 p-6 text-center"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-zinc-100/95 p-6 text-center dark:bg-zinc-900/90"
       >
-        <div class="rounded-full bg-emerald-500/15 p-4 text-emerald-400">
+        <div class="rounded-full bg-emerald-500/15 p-4 text-emerald-500 dark:text-emerald-400">
           <QrCode class="h-10 w-10" />
         </div>
-        <p class="text-sm text-zinc-400">
-          Aponte a câmera para um QR Code ou selecione uma imagem do dispositivo.
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">
+          {{ t.cameraHint }}
         </p>
       </div>
 
@@ -214,12 +218,10 @@ onUnmounted(() => {
         class="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
         <div class="relative h-52 w-52 rounded-2xl border-2 border-emerald-400/50 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
-          <!-- Animated corner brackets -->
           <span class="absolute -left-0.5 -top-0.5 h-6 w-6 rounded-tl-xl border-l-4 border-t-4 border-emerald-400 animate-pulse" />
           <span class="absolute -right-0.5 -top-0.5 h-6 w-6 rounded-tr-xl border-r-4 border-t-4 border-emerald-400 animate-pulse" />
           <span class="absolute -bottom-0.5 -left-0.5 h-6 w-6 rounded-bl-xl border-b-4 border-l-4 border-emerald-400 animate-pulse" />
           <span class="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-br-xl border-b-4 border-r-4 border-emerald-400 animate-pulse" />
-          <!-- Laser scan line -->
           <div class="animate-scan-line absolute left-3 right-3 h-0.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
         </div>
       </div>
@@ -238,15 +240,15 @@ onUnmounted(() => {
       >
         <CameraOff v-if="isScanning" class="h-5 w-5" />
         <Camera v-else class="h-5 w-5" />
-        <span>{{ isScanning ? 'Parar Câmera' : 'Usar Câmera' }}</span>
+        <span>{{ isScanning ? t.stopCamera : t.startCamera }}</span>
       </button>
 
       <button
         @click="pickImageNative"
-        class="flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3.5 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700 active:scale-95"
+        class="flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-100 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
       >
-        <FolderOpen class="h-5 w-5 text-sky-400" />
-        <span>Abrir Arquivo</span>
+        <FolderOpen class="h-5 w-5 text-sky-500 dark:text-sky-400" />
+        <span>{{ t.openFile }}</span>
       </button>
 
       <input
@@ -261,7 +263,7 @@ onUnmounted(() => {
     <!-- Error Message -->
     <div
       v-if="errorMsg"
-      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300"
     >
       {{ errorMsg }}
     </div>
@@ -269,38 +271,38 @@ onUnmounted(() => {
     <!-- Last Scanned Result -->
     <div
       v-if="lastScanned"
-      class="rounded-2xl border border-emerald-500/30 bg-zinc-900 p-4 shadow-md"
+      class="rounded-2xl border border-emerald-500/30 bg-white p-4 shadow-md dark:bg-zinc-900"
     >
       <div class="mb-2 flex items-center justify-between">
-        <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium uppercase text-emerald-300">
+        <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium uppercase text-emerald-600 dark:text-emerald-300">
           {{ lastScanned.type }}
         </span>
         <span class="text-xs text-zinc-500">
-          Salvo no histórico
+          {{ t.savedToHistory }}
         </span>
       </div>
 
-      <p class="break-all text-sm font-medium text-zinc-100">
+      <p class="break-all text-sm font-medium text-zinc-900 dark:text-zinc-100">
         {{ lastScanned.value }}
       </p>
 
       <div class="mt-3 flex gap-2">
         <button
           @click="copyValue(lastScanned.value)"
-          class="flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+          class="flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
         >
-          <Check v-if="copied" class="h-4 w-4 text-emerald-400" />
+          <Check v-if="copied" class="h-4 w-4 text-emerald-500" />
           <Copy v-else class="h-4 w-4" />
-          <span>{{ copied ? 'Copiado!' : 'Copiar' }}</span>
+          <span>{{ copied ? t.copied : t.copy }}</span>
         </button>
 
         <button
           v-if="lastScanned.type === 'url'"
           @click="openExternal(lastScanned.value)"
-          class="flex items-center gap-1.5 rounded-lg bg-sky-600/20 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-600/30"
+          class="flex items-center gap-1.5 rounded-lg bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-600 hover:bg-sky-500/25 dark:text-sky-300"
         >
           <ExternalLink class="h-4 w-4" />
-          <span>Abrir Link</span>
+          <span>{{ t.openLink }}</span>
         </button>
       </div>
     </div>
