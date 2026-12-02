@@ -1,3 +1,5 @@
+git config --global alias.plo 'pull origin'
+git config --global alias.pso 'push origin'
 git config --global alias.c checkout
 git config --global alias.cb 'checkout -b'
 git config --global alias.cm 'checkout master'
