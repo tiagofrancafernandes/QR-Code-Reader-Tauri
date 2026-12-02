@@ -5,6 +5,12 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "prettier:check": "prettier --config ./.prettierrc --ignore-path .prettierignore --check .",
+        "prettier:write": "prettier --config ./.prettierrc --ignore-path .prettierignore --write .",
+        "style:check": "npm run prettier:check",
+        "style:fix": "npm run prettier:write",
+        "lint:check": "vue-tsc --noEmit",
+        "lint:fix": "npm run style:fix && npm run lint:check",
         "build": "vue-tsc --noEmit && vite build",
         "preview": "vite preview",
         "tauri": "tauri"

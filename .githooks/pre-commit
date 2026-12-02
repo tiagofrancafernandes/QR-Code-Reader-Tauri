@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -e
+
+npx -y vue-tsc --noEmit
+npx -y prettier --config ./.prettierrc --ignore-path .prettierignore --check .
