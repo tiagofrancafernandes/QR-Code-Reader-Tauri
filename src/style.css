@@ -28,3 +28,7 @@
 .animate-scan-line {
     animation: scan-line 2.2s ease-in-out infinite;
 }
+
+button:not([disabled]) {
+    @apply cursor-pointer;
+}
