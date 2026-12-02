@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -e
+
+git status -s | awk '{print $2}' | xargs prettier --config ./.prettierrc --ignore-path .prettierignore --ignore-unknown --write
+
+npx -y vue-tsc --noEmit
+npx -y prettier --config ./.prettierrc --ignore-path .prettierignore --check .

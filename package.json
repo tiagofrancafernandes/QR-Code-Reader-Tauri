@@ -7,13 +7,15 @@
         "dev": "vite",
         "prettier:check": "prettier --config ./.prettierrc --ignore-path .prettierignore --check .",
         "prettier:write": "prettier --config ./.prettierrc --ignore-path .prettierignore --write .",
+        "format:dirty": "git status -s | awk '{print $2}' | xargs prettier --config ./.prettierrc --ignore-path .prettierignore --ignore-unknown --write",
         "style:check": "npm run prettier:check",
         "style:fix": "npm run prettier:write",
+        "format": "npm run prettier:write",
         "lint:check": "vue-tsc --noEmit",
         "lint:fix": "npm run style:fix && npm run lint:check",
         "build": "vue-tsc --noEmit && vite build",
         "preview": "vite preview",
-"tauri": "tauri"
+        "tauri": "tauri"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
