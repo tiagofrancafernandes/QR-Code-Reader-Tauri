@@ -1,12 +1,30 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html,
   body {
     height: 100%;
-    background-color: #09090b;
-    color: #fafafa;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
   }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 8%;
+    opacity: 0.2;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+  100% {
+    top: 8%;
+    opacity: 0.2;
+  }
+}
+
+.animate-scan-line {
+  animation: scan-line 2.2s ease-in-out infinite;
 }

@@ -16,9 +16,17 @@ const canvasRef = ref<HTMLCanvasElement | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const isScanning = ref(false);
+const flashActive = ref(false);
 const errorMsg = ref('');
 const lastScanned = ref<QrItem | null>(null);
 const copied = ref(false);
+
+function triggerFlash() {
+  flashActive.value = true;
+  setTimeout(() => {
+    flashActive.value = false;
+  }, 320);
+}
 
 let stream: MediaStream | null = null;
 let animFrameId: number | null = null;
@@ -81,6 +89,7 @@ function scanLoop() {
         if (code.data !== lastValue || now - lastTime > 2500) {
           lastValue = code.data;
           lastTime = now;
+          triggerFlash();
           addItem(code.data, 'camera').then((item) => {
             lastScanned.value = item;
           });
@@ -193,12 +202,26 @@ onUnmounted(() => {
         </p>
       </div>
 
-      <!-- Scanning reticle -->
+      <!-- Soft Flash Overlay on Scan -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-white/75 transition-opacity duration-300"
+        :class="flashActive ? 'opacity-100' : 'opacity-0'"
+      />
+
+      <!-- Scanning reticle with animated corners & scan line -->
       <div
         v-if="isScanning"
         class="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <div class="h-52 w-52 rounded-2xl border-2 border-emerald-400/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+        <div class="relative h-52 w-52 rounded-2xl border-2 border-emerald-400/50 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
+          <!-- Animated corner brackets -->
+          <span class="absolute -left-0.5 -top-0.5 h-6 w-6 rounded-tl-xl border-l-4 border-t-4 border-emerald-400 animate-pulse" />
+          <span class="absolute -right-0.5 -top-0.5 h-6 w-6 rounded-tr-xl border-r-4 border-t-4 border-emerald-400 animate-pulse" />
+          <span class="absolute -bottom-0.5 -left-0.5 h-6 w-6 rounded-bl-xl border-b-4 border-l-4 border-emerald-400 animate-pulse" />
+          <span class="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-br-xl border-b-4 border-r-4 border-emerald-400 animate-pulse" />
+          <!-- Laser scan line -->
+          <div class="animate-scan-line absolute left-3 right-3 h-0.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+        </div>
       </div>
     </div>
 
