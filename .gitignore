@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Android Keystore & Signing
+*.jks
+*.keystore
+keystore.properties
+src-tauri/keystore/*.jks
+src-tauri/keystore/*.keystore
+src-tauri/keystore/keystore.properties
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
