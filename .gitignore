@@ -30,3 +30,5 @@ src-tauri/keystore/keystore.properties
 *.njsproj
 *.sln
 *.sw?
+
+package-lock.json
