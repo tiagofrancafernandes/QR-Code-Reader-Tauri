@@ -39,11 +39,24 @@ let lastTime = 0;
 
 async function startCamera() {
     errorMsg.value = '';
+    if (!navigator.mediaDevices?.getUserMedia) {
+        errorMsg.value = `${t.value.cameraError} (mediaDevices indisponível neste WebView)`;
+        return;
+    }
+
     try {
-        stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
-            audio: false,
-        });
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false,
+            });
+        } catch {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false,
+            });
+        }
+
         if (videoRef.value) {
             videoRef.value.srcObject = stream;
             await videoRef.value.play();
@@ -51,7 +64,8 @@ async function startCamera() {
             scanLoop();
         }
     } catch (err) {
-        errorMsg.value = t.value.cameraError;
+        const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+        errorMsg.value = `${t.value.cameraError} (${detail})`;
         console.error(err);
     }
 }
