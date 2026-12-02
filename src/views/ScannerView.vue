@@ -1,0 +1,285 @@
+<script setup lang="ts">
+import { ref, onUnmounted } from 'vue';
+import jsQR from 'jsqr';
+import { open } from '@tauri-apps/plugin-dialog';
+import { readFile } from '@tauri-apps/plugin-fs';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import { Camera, CameraOff, FolderOpen, Copy, Check, ExternalLink, QrCode } from 'lucide-vue-next';
+import { useQrStorage } from '../composables/useQrStorage';
+import { decodeQrFromBytes } from '../utils/qrParser';
+import type { QrItem } from '../types/qr';
+
+const { addItem } = useQrStorage();
+
+const videoRef = ref<HTMLVideoElement | null>(null);
+const canvasRef = ref<HTMLCanvasElement | null>(null);
+const fileInputRef = ref<HTMLInputElement | null>(null);
+
+const isScanning = ref(false);
+const errorMsg = ref('');
+const lastScanned = ref<QrItem | null>(null);
+const copied = ref(false);
+
+let stream: MediaStream | null = null;
+let animFrameId: number | null = null;
+let lastValue = '';
+let lastTime = 0;
+
+async function startCamera() {
+  errorMsg.value = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    });
+    if (videoRef.value) {
+      videoRef.value.srcObject = stream;
+      await videoRef.value.play();
+      isScanning.value = true;
+      scanLoop();
+    }
+  } catch (err) {
+    errorMsg.value = 'Não foi possível acessar a câmera. Verifique as permissões.';
+    console.error(err);
+  }
+}
+
+function stopCamera() {
+  isScanning.value = false;
+  if (animFrameId !== null) {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+  }
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  if (videoRef.value) {
+    videoRef.value.srcObject = null;
+  }
+}
+
+function scanLoop() {
+  if (!isScanning.value || !videoRef.value || !canvasRef.value) return;
+
+  const video = videoRef.value;
+  const canvas = canvasRef.value;
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: 'dontInvert',
+      });
+
+      if (code && code.data) {
+        const now = Date.now();
+        if (code.data !== lastValue || now - lastTime > 2500) {
+          lastValue = code.data;
+          lastTime = now;
+          addItem(code.data, 'camera').then((item) => {
+            lastScanned.value = item;
+          });
+        }
+      }
+    }
+  }
+
+  animFrameId = requestAnimationFrame(scanLoop);
+}
+
+async function pickImageNative() {
+  errorMsg.value = '';
+  try {
+    const selected = await open({
+      multiple: false,
+      title: 'Selecionar imagem com QR Code',
+      filters: [
+        {
+          name: 'Imagens',
+          extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'],
+        },
+      ],
+    });
+
+    if (!selected) return;
+    const filePath = Array.isArray(selected) ? selected[0] : selected;
+    const bytes = await readFile(filePath);
+    const decoded = await decodeQrFromBytes(bytes);
+
+    if (decoded) {
+      lastScanned.value = await addItem(decoded, 'file');
+    } else {
+      errorMsg.value = 'Nenhum QR Code encontrado na imagem selecionada.';
+    }
+  } catch (err) {
+    // Fallback para navegador comum caso não esteja rodando no runtime Tauri
+    if (fileInputRef.value) {
+      fileInputRef.value.click();
+    } else {
+      errorMsg.value = 'Erro ao abrir o gerenciador de arquivos.';
+      console.error(err);
+    }
+  }
+}
+
+async function onBrowserFileChange(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const decoded = await decodeQrFromBytes(new Uint8Array(buffer), file.type);
+    if (decoded) {
+      lastScanned.value = await addItem(decoded, 'file');
+    } else {
+      errorMsg.value = 'Nenhum QR Code encontrado na imagem selecionada.';
+    }
+  } catch {
+    errorMsg.value = 'Falha ao ler o arquivo de imagem.';
+  } finally {
+    input.value = '';
+  }
+}
+
+async function copyValue(val: string) {
+  await navigator.clipboard.writeText(val);
+  copied.value = true;
+  setTimeout(() => {
+    copied.value = false;
+  }, 1800);
+}
+
+async function openExternal(url: string) {
+  try {
+    await openUrl(url);
+  } catch {
+    window.open(url, '_blank');
+  }
+}
+
+onUnmounted(() => {
+  stopCamera();
+});
+</script>
+
+<template>
+  <div class="flex flex-col gap-4 p-4 pb-24">
+    <!-- Camera Viewport -->
+    <div class="relative aspect-square w-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-lg">
+      <video
+        ref="videoRef"
+        class="h-full w-full object-cover"
+        playsinline
+        muted
+      />
+      <canvas ref="canvasRef" class="hidden" />
+
+      <!-- Idle overlay -->
+      <div
+        v-if="!isScanning"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-zinc-900/90 p-6 text-center"
+      >
+        <div class="rounded-full bg-emerald-500/15 p-4 text-emerald-400">
+          <QrCode class="h-10 w-10" />
+        </div>
+        <p class="text-sm text-zinc-400">
+          Aponte a câmera para um QR Code ou selecione uma imagem do dispositivo.
+        </p>
+      </div>
+
+      <!-- Scanning reticle -->
+      <div
+        v-if="isScanning"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div class="h-52 w-52 rounded-2xl border-2 border-emerald-400/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-2 gap-3">
+      <button
+        @click="isScanning ? stopCamera() : startCamera()"
+        class="flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold transition active:scale-95"
+        :class="
+          isScanning
+            ? 'bg-rose-600 text-white hover:bg-rose-500'
+            : 'bg-emerald-600 text-white hover:bg-emerald-500'
+        "
+      >
+        <CameraOff v-if="isScanning" class="h-5 w-5" />
+        <Camera v-else class="h-5 w-5" />
+        <span>{{ isScanning ? 'Parar Câmera' : 'Usar Câmera' }}</span>
+      </button>
+
+      <button
+        @click="pickImageNative"
+        class="flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3.5 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700 active:scale-95"
+      >
+        <FolderOpen class="h-5 w-5 text-sky-400" />
+        <span>Abrir Arquivo</span>
+      </button>
+
+      <input
+        ref="fileInputRef"
+        type="file"
+        accept="image/*"
+        class="hidden"
+        @change="onBrowserFileChange"
+      />
+    </div>
+
+    <!-- Error Message -->
+    <div
+      v-if="errorMsg"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+    >
+      {{ errorMsg }}
+    </div>
+
+    <!-- Last Scanned Result -->
+    <div
+      v-if="lastScanned"
+      class="rounded-2xl border border-emerald-500/30 bg-zinc-900 p-4 shadow-md"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium uppercase text-emerald-300">
+          {{ lastScanned.type }}
+        </span>
+        <span class="text-xs text-zinc-500">
+          Salvo no histórico
+        </span>
+      </div>
+
+      <p class="break-all text-sm font-medium text-zinc-100">
+        {{ lastScanned.value }}
+      </p>
+
+      <div class="mt-3 flex gap-2">
+        <button
+          @click="copyValue(lastScanned.value)"
+          class="flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+        >
+          <Check v-if="copied" class="h-4 w-4 text-emerald-400" />
+          <Copy v-else class="h-4 w-4" />
+          <span>{{ copied ? 'Copiado!' : 'Copiar' }}</span>
+        </button>
+
+        <button
+          v-if="lastScanned.type === 'url'"
+          @click="openExternal(lastScanned.value)"
+          class="flex items-center gap-1.5 rounded-lg bg-sky-600/20 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-600/30"
+        >
+          <ExternalLink class="h-4 w-4" />
+          <span>Abrir Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
